@@ -9,20 +9,217 @@ With the increasing demand for data science and machine learning professionals d
 
 ## Data
 
+Importing the necessary libraries and loading the dataset for initial analysis.
 ```{python}
 import pandas as pd
-
-
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
 ```
 
 ```{python}
-import pandas as pd
+salaries = pd.read_csv("salaries.csv")
 
+salaries.head()
+```
 
+```{python}
+salaries.info()
+```
+
+```{python}
+salaries.shape
+```
+
+```{python}
+salaries.isna().sum()
+
+salaries.duplicated().sum()
+```
+
+```{python}
+salaries.describe()
+```
+
+```{python}
+salaries.nunique()
 ```
 
 ## Methods
 
+# Data Transformation
+Adding easier to understand data entries for analysis and visualization later on.
+```{python}
+salaries["experience_level"] = salaries["experience_level"].replace({
+    "EN": "Entry", 
+    "MI": "Mid", 
+    "SE": "Senior", 
+    "EX": "Executive"}
+)
+```
+
+```{python}
+salaries["company_size"] = salaries["company_size"].replace({
+    "S": "Small", 
+    "M": "Medium", 
+    "L": "Large"}
+)
+```
+
+```{python}
+salaries["remote_ratio"] = salaries["remote_ratio"].replace({
+    0: "In-Person", 
+    50: "Hybrid", 
+    100: "Remote"}
+)
+```
+
+```{python}
+salaries["employment_type"] = salaries["employment_type"].replace({
+    "FT": "Full-Time", 
+    "PT": "Part-Time", 
+    "CT": "Contract", 
+    "FL": "Freelance"}
+)
+```
+Verifying the changes made to the dataset.
+```{python}
+salaries.head()
+```
+
 ## Results
+
+Creating an inital visualization to see how the salaries are distributed across the dataset.
+
+```{python}
+sns.histplot(data = salaries, x = 'salary_in_usd', bins = 50)
+
+plt.title("Distribution of Data Science and Machine Learning Salaries")
+plt.xlabel("Annual Salary (USD)")
+plt.ylabel("Frequency")
+plt.show()
+```
+
+Focusiing just on five major job titles related to data science and machine learning.
+
+```{python}
+salary_subset = salaries[salaries["job_title"].isin([
+    "Data Scientist",
+    "Data Analyst",
+    "Data Engineer",
+    "Machine Learning Engineer",
+    "Software Engineer"
+])]
+
+salary_subset.head()
+```
+
+Calculating the mean and median salaries for each job title in the subset.
+
+```{python}
+salary_summary = salary_subset.groupby("job_title")["salary_in_usd"].agg(["mean", "median", "count"]).sort_values("median", ascending = False)
+
+salary_summary
+```
+
+Calculating the median salary for each job title based on experience level to see how experience impacts salary.
+
+```{python}
+experience_summary = salary_subset.groupby(["job_title", "experience_level"])["salary_in_usd"].median().unstack()
+
+experience_summary
+```
+
+Adding a new column to the experience summary dataframe to calculate the percentage growth in salary from entry-level to senior-level positions for each job position.
+
+```{python}
+experience_summary["salary_growth_pct"] = ((experience_summary["Senior"] - experience_summary["Entry"]) / experience_summary["Entry"]) * 100
+
+experience_summary.sort_values("salary_growth_pct", ascending = False)
+```
+
+
+Has the gap between a traditional data science role and a machine learning role changed over time? To answer this question, we can analyze the median salaries for Data Scientists and Machine Learning Engineers over the years.
+
+```{python}
+ai_subset = salary_subset[salary_subset["job_title"].isin(["Machine Learning Engineer", "Data Scientist"])]
+
+yearly_summary = ai_subset.groupby(["work_year", "job_title"])["salary_in_usd"].median().unstack()
+
+yearly_summary
+```
+
+Adding a column to yearly summary called "salary_gap" to calculate the difference in median salaries between Machine Learning Engineers and Data Scientists for each year.
+
+```{python}
+yearly_summary["salary_gap"] = yearly_summary["Machine Learning Engineer"] - yearly_summary["Data Scientist"]
+
+yearly_summary
+```
+
+A visualization of the salary gap between Machine Learning Engineers and Data Scientists over the years.
+
+```{python}
+sns.lineplot(data = yearly_summary, x = 'work_year', y = 'salary_gap', marker = 'o')
+
+plt.title("Salary Gap Between ML Engineers and Data Scientists")
+plt.xlabel("Year")
+plt.ylabel("Difference in Median Salary (USD)")
+plt.show()
+```
+
+We can see that there is a big drop from 2020 to 2021 in the graph this is most likely due to the small sample size of machine learning engineers in 2020. The salary gap has been increasing since 2021, which could be due to the increasing demand for machine learning engineers as AI technologies continue to advance and become more integrated into various industries and these roles demand more compensation as a result.
+
+```{python}
+country_subset = salary_subset[salary_subset["experience_level"] == "Senior"]
+```
+
+
+```{python}
+country_summary = country_subset.groupby(["employee_residence", "job_title"])["salary_in_usd"].agg(["median", "count"]).reset_index()
+
+country_summary = country_summary[country_summary["count"] >= 30]
+
+country_summary
+```
+
+```{python}
+country_pivot = country_summary.pivot(index = "employee_residence", columns = "job_title", values = "median").dropna()
+
+country_pivot
+```
+
+```{python}
+sns.heatmap(data = country_pivot, annot = True, fmt = ",.0f", cmap = "Reds")
+
+plt.title("Median Senior Level Salaries by Country and Job Title")
+plt.xlabel("Job Title")
+plt.ylabel("Country")
+plt.show()
+```
+
+```{python}
+company_subset = salary_subset[salary_subset["experience_level"] == "Senior"]
+
+company_subset = company_subset[company_subset["employee_residence"] == "US"]
+```
+
+
+```{python}
+company_summary = company_subset.groupby(["job_title", "company_size"])["salary_in_usd"].median().reset_index()
+
+company_summary
+```
+
+```{python}
+sns.barplot(data = company_summary, x = 'salary_in_usd', y = 'job_title', hue = 'company_size')
+
+plt.title("Median Salary by Company Size and Job Title")
+plt.xlabel("Median Salary (USD)")
+plt.ylabel("Job Title")
+plt.legend(title = "Company Size")
+plt.show()
+```
+
 
 ## Discussion
