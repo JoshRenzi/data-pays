@@ -454,9 +454,16 @@ could be due to the increasing demand for machine learning engineers as
 AI technologies continue to advance and become more integrated into
 various industries and these roles demand more compensation as a result.
 
+making a subset of the data to focus on senior-level positions to
+analyze how salaries vary by country and job title.
+
 ``` python
 country_subset = salary_subset[salary_subset["experience_level"] == "Senior"]
 ```
+
+further filtering the country subset to only include countries with at
+least 30 senior-level employees so that small sample size don’t skew the
+results.
 
 ``` python
 country_summary = country_subset.groupby(["employee_residence", "job_title"])["salary_in_usd"].agg(["median", "count"]).reset_index()
@@ -508,6 +515,9 @@ country_summary
 
 </div>
 
+pivoted the dataframe to create a heatmap that shows the median salaries
+for each job title by country.
+
 ``` python
 country_pivot = country_summary.pivot(index = "employee_residence", columns = "job_title", values = "median").dropna()
 
@@ -547,11 +557,18 @@ plt.show()
 
 ![](readme_files/figure-commonmark/cell-25-output-1.png)
 
+creating a subset of the data to focus on senior-level positions in the
+United States to analyze how salaries vary by job title and company
+size.
+
 ``` python
 company_subset = salary_subset[salary_subset["experience_level"] == "Senior"]
 
 company_subset = company_subset[company_subset["employee_residence"] == "US"]
 ```
+
+creating a summary dataframe to be used for visualization of median
+salaries by job title and company size in the United States.
 
 ``` python
 company_summary = company_subset.groupby(["job_title", "company_size"])["salary_in_usd"].median().reset_index()
@@ -603,6 +620,9 @@ plt.show()
 
 ![](readme_files/figure-commonmark/cell-28-output-1.png)
 
+Fitting a linear regression model to predict salaries based on job
+title, experience level, company size, and employee residence.
+
 ``` python
 import statsmodels.formula.api as smf
 
@@ -619,7 +639,7 @@ model.summary()
 | Model:            | OLS              | Adj. R-squared:     | 0.269       |
 | Method:           | Least Squares    | F-statistic:        | 2399\.      |
 | Date:             | Tue, 01 Dec 2026 | Prob (F-statistic): | 0.00        |
-| Time:             | 21:47:34         | Log-Likelihood:     | -8.9203e+05 |
+| Time:             | 23:14:48         | Log-Likelihood:     | -8.9203e+05 |
 | No. Observations: | 71758            | AIC:                | 1.784e+06   |
 | Df Residuals:     | 71746            | BIC:                | 1.784e+06   |
 | Df Model:         | 11               |                     |             |
@@ -653,3 +673,16 @@ OLS Regression Results {.simpletable quarto-postprocess="true"}
 <br/><br/>Notes:<br/>[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
 
 ## Discussion
+
+Overall, I found that Machine Learning Engineers tend to have the
+highest salaries, while Data Engineers see the largest percentage
+difference in salary between entry-level and senior-level positions. I
+thought it was interesting to see how the salary gap between Machine
+Learning Engineers and Data Scientists has continued to grow since 2021,
+which could be due to the increasing demand for AI technologies. I was
+also surprised to find that larger companies don’t necessarily pay more
+than medium-sized companies. One limitation of this analysis is that the
+majority of the data is from the United States, which could skew some of
+the results. Additionally, my regression model only explained 26.9% of
+the variation in salaries, meaning there are likely many other factors
+that influence salaries that weren’t accounted for in this analysis.
