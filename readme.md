@@ -1,4 +1,4 @@
-# Data Pays: Analyzing Salary Trends in Data Science and Machine Learning
+# Data Dollars: Analyzing Salary Trends in Data Science and Machine Learning Roles
 Josh Renzi
 
 ## Introduction
@@ -7,9 +7,9 @@ With the increasing demand for data science and machine learning
 professionals due to the rapid development and integration of AI
 technologies across various industries, salary trends in these fields
 are ever-changing and can vary significantly based on factors such as
-experience, location, and company size. This project aims to analyze
-these factors plus more and provide insights into the current salary
-landscape for data science and machine learning roles.
+experience, location, and company size. I wanted to analyze these
+factors plus more and provide insights into the current salary landscape
+for data science and machine learning roles.
 
 ## Data
 
@@ -138,7 +138,7 @@ salaries.nunique()
 
 ## Methods
 
-# Data Transformation
+### Data Transformation
 
 Adding easier to understand data entries for analysis and visualization
 later on.
@@ -602,5 +602,54 @@ plt.show()
 ```
 
 ![](readme_files/figure-commonmark/cell-28-output-1.png)
+
+``` python
+import statsmodels.formula.api as smf
+
+model_subset = salary_subset[salary_subset["employee_residence"].isin(["US", "CA", "GB"])]
+
+model = smf.ols('salary_in_usd ~ job_title + experience_level + company_size + employee_residence', data = model_subset).fit()
+
+model.summary()
+```
+
+|                   |                  |                     |             |
+|-------------------|------------------|---------------------|-------------|
+| Dep. Variable:    | salary_in_usd    | R-squared:          | 0.269       |
+| Model:            | OLS              | Adj. R-squared:     | 0.269       |
+| Method:           | Least Squares    | F-statistic:        | 2399\.      |
+| Date:             | Tue, 01 Dec 2026 | Prob (F-statistic): | 0.00        |
+| Time:             | 21:47:34         | Log-Likelihood:     | -8.9203e+05 |
+| No. Observations: | 71758            | AIC:                | 1.784e+06   |
+| Df Residuals:     | 71746            | BIC:                | 1.784e+06   |
+| Df Model:         | 11               |                     |             |
+| Covariance Type:  | nonrobust        |                     |             |
+
+OLS Regression Results {.simpletable quarto-postprocess="true"}
+
+|  |  |  |  |  |  |  |
+|----|----|----|----|----|----|----|
+|  | coef | std err | t | P\>\|t\| | \[0.025 | 0.975\] |
+| Intercept | 6.53e+04 | 2400.116 | 27.208 | 0.000 | 6.06e+04 | 7e+04 |
+| job_title\[T.Data Engineer\] | 3.088e+04 | 776.810 | 39.757 | 0.000 | 2.94e+04 | 3.24e+04 |
+| job_title\[T.Data Scientist\] | 3.947e+04 | 751.785 | 52.505 | 0.000 | 3.8e+04 | 4.09e+04 |
+| job_title\[T.Machine Learning Engineer\] | 7.862e+04 | 886.502 | 88.684 | 0.000 | 7.69e+04 | 8.04e+04 |
+| job_title\[T.Software Engineer\] | 6.9e+04 | 763.984 | 90.315 | 0.000 | 6.75e+04 | 7.05e+04 |
+| experience_level\[T.Executive\] | 7.443e+04 | 1947.393 | 38.218 | 0.000 | 7.06e+04 | 7.82e+04 |
+| experience_level\[T.Mid\] | 1.513e+04 | 920.342 | 16.442 | 0.000 | 1.33e+04 | 1.69e+04 |
+| experience_level\[T.Senior\] | 4.438e+04 | 861.181 | 51.531 | 0.000 | 4.27e+04 | 4.61e+04 |
+| company_size\[T.Medium\] | -2797.6583 | 1987.264 | -1.408 | 0.159 | -6692.689 | 1097.373 |
+| company_size\[T.Small\] | -4.444e+04 | 9154.408 | -4.854 | 0.000 | -6.24e+04 | -2.65e+04 |
+| employee_residence\[T.GB\] | -2.713e+04 | 1773.729 | -15.293 | 0.000 | -3.06e+04 | -2.36e+04 |
+| employee_residence\[T.US\] | 2.628e+04 | 1186.485 | 22.153 | 0.000 | 2.4e+04 | 2.86e+04 |
+
+|                |           |                   |            |
+|----------------|-----------|-------------------|------------|
+| Omnibus:       | 28222.770 | Durbin-Watson:    | 2.147      |
+| Prob(Omnibus): | 0.000     | Jarque-Bera (JB): | 254814.566 |
+| Skew:          | 1.647     | Prob(JB):         | 0.00       |
+| Kurtosis:      | 11.624    | Cond. No.         | 76.1       |
+
+<br/><br/>Notes:<br/>[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
 
 ## Discussion

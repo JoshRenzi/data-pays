@@ -1,11 +1,11 @@
 ---
-title: "Data Pays: Analyzing Salary Trends in Data Science and Machine Learning"
+title: "Data Dollars: Analyzing Salary Trends in Data Science and Machine Learning Roles"
 author: "Josh Renzi"
 format: gfm
 ---
 
 ## Introduction
-With the increasing demand for data science and machine learning professionals due to the rapid development and integration of AI technologies across various industries, salary trends in these fields are ever-changing and can vary significantly based on factors such as experience, location, and company size. This project aims to analyze these factors plus more and provide insights into the current salary landscape for data science and machine learning roles.
+With the increasing demand for data science and machine learning professionals due to the rapid development and integration of AI technologies across various industries, salary trends in these fields are ever-changing and can vary significantly based on factors such as experience, location, and company size. I wanted to analyze these factors plus more and provide insights into the current salary landscape for data science and machine learning roles.
 
 ## Data
 
@@ -47,7 +47,7 @@ salaries.nunique()
 
 ## Methods
 
-# Data Transformation
+### Data Transformation
 Adding easier to understand data entries for analysis and visualization later on.
 ```{python}
 salaries["experience_level"] = salaries["experience_level"].replace({
@@ -221,5 +221,15 @@ plt.legend(title = "Company Size")
 plt.show()
 ```
 
+```{python}
+import statsmodels.formula.api as smf
+
+model_subset = salary_subset[salary_subset["employee_residence"].isin(["US", "CA", "GB"])]
+
+model = smf.ols('salary_in_usd ~ job_title + experience_level + company_size + employee_residence', data = model_subset).fit()
+
+model.summary()
+```
 
 ## Discussion
+
